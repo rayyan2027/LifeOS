@@ -1,0 +1,459 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LifeOS | Your Personal Dashboard</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #0b0d12;
+  color: #f1f3f8;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+header {
+  padding: 25px 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #222631;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: -1px;
+}
+
+.logo span { color: #8b83ff; }
+
+header small { color: #999; }
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 35px 6%;
+}
+
+.greeting {
+  margin-bottom: 28px;
+}
+
+.greeting h1 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.muted { color: #9299aa; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.card {
+  background: #151923;
+  border: 1px solid #252b39;
+  border-radius: 15px;
+  padding: 20px;
+}
+
+.stat-number {
+  font-size: 29px;
+  font-weight: bold;
+  margin-top: 12px;
+}
+
+.section {
+  margin-top: 25px;
+}
+
+.section-title {
+  font-size: 19px;
+  margin-bottom: 15px;
+}
+
+input, button {
+  font: inherit;
+}
+
+input {
+  background: #0d111a;
+  border: 1px solid #303749;
+  color: white;
+  padding: 12px;
+  border-radius: 9px;
+  width: 100%;
+  outline: none;
+}
+
+input:focus { border-color: #8b83ff; }
+
+.add-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+button {
+  border: none;
+  cursor: pointer;
+  border-radius: 9px;
+  padding: 11px 16px;
+  background: #7770ed;
+  color: white;
+}
+
+button:hover { opacity: .85; }
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid #282e3b;
+}
+
+.item:last-child { border-bottom: none; }
+
+.item-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.item-left span {
+  overflow-wrap: anywhere;
+}
+
+.item.done span {
+  text-decoration: line-through;
+  color: #747b8b;
+}
+
+.check {
+  width: 19px;
+  height: 19px;
+  accent-color: #8b83ff;
+  flex-shrink: 0;
+}
+
+.delete {
+  background: #30212a;
+  color: #ff879c;
+  padding: 8px 11px;
+}
+
+.goal {
+  margin-bottom: 18px;
+}
+
+.goal-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.progress {
+  background: #292e3b;
+  height: 9px;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.bar {
+  background: linear-gradient(90deg,#7770ed,#a49cff);
+  height: 100%;
+  border-radius: 20px;
+  transition: width .3s;
+}
+
+.habit-day {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.habit-day input { width: 19px; }
+
+footer {
+  text-align: center;
+  color: #656d7d;
+  padding: 30px;
+  font-size: 13px;
+}
+
+@media(max-width:600px) {
+  .stats { grid-template-columns: 1fr; }
+  .greeting h1 { font-size: 25px; }
+  header { padding: 20px 5%; }
+  .container { padding: 25px 5%; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">Life<span>OS</span>.</div>
+  <small>PERSONAL COMMAND CENTER</small>
+</header>
+
+<main class="container">
+
+  <div class="greeting">
+    <p class="muted" id="date"></p>
+    <h1>Welcome back.</h1>
+    <p class="muted">Make today count. One step at a time.</p>
+  </div>
+
+  <div class="stats">
+    <div class="card">
+      <p class="muted">Tasks completed</p>
+      <div class="stat-number" id="taskStat">0/0</div>
+    </div>
+    <div class="card">
+      <p class="muted">Active goals</p>
+      <div class="stat-number" id="goalStat">0</div>
+    </div>
+    <div class="card">
+      <p class="muted">Habits completed</p>
+      <div class="stat-number" id="habitStat">0/0</div>
+    </div>
+  </div>
+
+  <section class="section card">
+    <h2 class="section-title">Today's Tasks</h2>
+    <div class="add-row">
+      <input id="taskInput" placeholder="What needs to be done?">
+      <button onclick="addTask()">Add</button>
+    </div>
+    <div id="tasks"></div>
+  </section>
+
+  <section class="section card">
+    <h2 class="section-title">My Goals</h2>
+    <div class="add-row">
+      <input id="goalInput" placeholder="Add a new goal...">
+      <button onclick="addGoal()">Add</button>
+    </div>
+    <div id="goals"></div>
+  </section>
+
+  <section class="section card">
+    <h2 class="section-title">Daily Habits</h2>
+    <div class="add-row">
+      <input id="habitInput" placeholder="Add a habit...">
+      <button onclick="addHabit()">Add</button>
+    </div>
+    <div id="habits"></div>
+  </section>
+
+</main>
+
+<footer>LifeOS © 2026 · Built for your future.</footer>
+
+<script>
+const load = (key, fallback) => {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+let tasks = load("lifeos_tasks", []);
+let goals = load("lifeos_goals", []);
+let habits = load("lifeos_habits", []);
+
+const save = () => {
+  localStorage.setItem("lifeos_tasks", JSON.stringify(tasks));
+  localStorage.setItem("lifeos_goals", JSON.stringify(goals));
+  localStorage.setItem("lifeos_habits", JSON.stringify(habits));
+};
+
+const today = () => new Date().toDateString();
+
+document.getElementById("date").textContent =
+  new Date().toLocaleDateString(undefined, {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric"
+  });
+
+function addTask() {
+  const input = document.getElementById("taskInput");
+  const name = input.value.trim();
+  if (!name) return;
+
+  tasks.push({
+    id: Date.now(),
+    name,
+    done: false
+  });
+
+  input.value = "";
+  update();
+}
+
+function addGoal() {
+  const input = document.getElementById("goalInput");
+  const name = input.value.trim();
+  if (!name) return;
+
+  goals.push({
+    id: Date.now(),
+    name,
+    progress: 0
+  });
+
+  input.value = "";
+  update();
+}
+
+function addHabit() {
+  const input = document.getElementById("habitInput");
+  const name = input.value.trim();
+  if (!name) return;
+
+  habits.push({
+    id: Date.now(),
+    name,
+    completed: false,
+    date: today()
+  });
+
+  input.value = "";
+  update();
+}
+
+function toggleTask(id) {
+  tasks = tasks.map(t =>
+    t.id === id ? {...t, done: !t.done} : t
+  );
+  update();
+}
+
+function changeGoal(id, amount) {
+  goals = goals.map(g =>
+    g.id === id
+      ? {...g, progress: Math.max(0, Math.min(100, g.progress + amount))}
+      : g
+  );
+  update();
+}
+
+function toggleHabit(id) {
+  habits = habits.map(h => {
+    if (h.id !== id) return h;
+    return {
+      ...h,
+      completed: h.date === today() ? !h.completed : true,
+      date: today()
+    };
+  });
+  update();
+}
+
+function deleteItem(type, id) {
+  if (type === "task") tasks = tasks.filter(x => x.id !== id);
+  if (type === "goal") goals = goals.filter(x => x.id !== id);
+  if (type === "habit") habits = habits.filter(x => x.id !== id);
+  update();
+}
+
+function update() {
+  save();
+
+  document.getElementById("tasks").innerHTML =
+    tasks.map(t => `
+      <div class="item ${t.done ? "done" : ""}">
+        <label class="item-left">
+          <input class="check" type="checkbox"
+            ${t.done ? "checked" : ""}
+            onchange="toggleTask(${t.id})">
+          <span>${escapeHTML(t.name)}</span>
+        </label>
+        <button class="delete"
+          onclick="deleteItem('task',${t.id})">×</button>
+      </div>
+    `).join("") || '<p class="muted">No tasks yet. Add one above.</p>';
+
+  document.getElementById("goals").innerHTML =
+    goals.map(g => `
+      <div class="goal">
+        <div class="goal-top">
+          <strong>${escapeHTML(g.name)}</strong>
+          <span class="muted">${g.progress}%</span>
+        </div>
+        <div class="progress">
+          <div class="bar" style="width:${g.progress}%"></div>
+        </div>
+        <div class="item">
+          <span class="muted">Update progress</span>
+          <div>
+            <button onclick="changeGoal(${g.id},-10)">−</button>
+            <button onclick="changeGoal(${g.id},10)">+</button>
+            <button class="delete"
+              onclick="deleteItem('goal',${g.id})">×</button>
+          </div>
+        </div>
+      </div>
+    `).join("") || '<p class="muted">No goals yet. Add your first goal.</p>';
+
+  document.getElementById("habits").innerHTML =
+    habits.map(h => {
+      const checked = h.date === today() && h.completed;
+      return `
+        <div class="item ${checked ? "done" : ""}">
+          <label class="habit-day">
+            <input type="checkbox" ${checked ? "checked" : ""}
+              onchange="toggleHabit(${h.id})">
+            <span>${escapeHTML(h.name)}</span>
+          </label>
+          <button class="delete"
+            onclick="deleteItem('habit',${h.id})">×</button>
+        </div>
+      `;
+    }).join("") || '<p class="muted">No habits yet. Start with one.</p>';
+
+  document.getElementById("taskStat").textContent =
+    `${tasks.filter(t => t.done).length}/${tasks.length}`;
+
+  document.getElementById("goalStat").textContent =
+    goals.filter(g => g.progress < 100).length;
+
+  document.getElementById("habitStat").textContent =
+    `${habits.filter(h => h.date === today() && h.completed).length}/${habits.length}`;
+}
+
+function escapeHTML(str) {
+  return str.replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[c]);
+}
+
+update();
+</script>
+
+</body>
+</html>
